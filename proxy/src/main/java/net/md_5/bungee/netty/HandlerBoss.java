@@ -7,6 +7,7 @@ import io.netty.handler.codec.CorruptedFrameException;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.haproxy.HAProxyMessage;
 import io.netty.handler.timeout.ReadTimeoutException;
+import io.netty.util.AttributeKey;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.logging.Level;
@@ -26,6 +27,9 @@ import net.md_5.bungee.util.QuietException;
  */
 public class HandlerBoss extends ChannelInboundHandlerAdapter
 {
+
+    public static final AttributeKey<InetSocketAddress> HAPROXY_SRC_ADDR = AttributeKey.valueOf( "vime.haproxy.src" );
+    public static final AttributeKey<InetSocketAddress> HAPROXY_DST_ADDR = AttributeKey.valueOf( "vime.haproxy.dst" );
 
     private ChannelWrapper channel;
     private PacketHandler handler;
@@ -93,6 +97,12 @@ public class HandlerBoss extends ChannelInboundHandlerAdapter
                     } );
 
                     channel.setRemoteAddress( newAddress );
+                    ctx.channel().attr( HAPROXY_SRC_ADDR ).set( newAddress );
+                }
+                if ( proxy.destinationAddress() != null && proxy.destinationPort() > 0 )
+                {
+                    InetSocketAddress dstAddress = new InetSocketAddress( proxy.destinationAddress(), proxy.destinationPort() );
+                    ctx.channel().attr( HAPROXY_DST_ADDR ).set( dstAddress );
                 }
             } finally
             {

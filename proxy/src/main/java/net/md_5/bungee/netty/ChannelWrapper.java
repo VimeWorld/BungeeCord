@@ -5,6 +5,7 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
+import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.concurrent.TimeUnit;
 import lombok.Getter;
@@ -133,6 +134,16 @@ public class ChannelWrapper
     public Channel getHandle()
     {
         return ch;
+    }
+
+    public InetSocketAddress getHaProxySourceAddress()
+    {
+        return ch.attr( HandlerBoss.HAPROXY_SRC_ADDR ).get();
+    }
+
+    public InetSocketAddress getHaProxyDestinationAddress()
+    {
+        return ch.attr( HandlerBoss.HAPROXY_DST_ADDR ).get();
     }
 
     public void setCompressionThreshold(int compressionThreshold)
