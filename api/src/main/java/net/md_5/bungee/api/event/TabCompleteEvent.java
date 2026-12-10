@@ -11,7 +11,7 @@ import net.md_5.bungee.api.plugin.Cancellable;
  * Event called when a player uses tab completion.
  */
 @Data
-@ToString(callSuper = true)
+@ToString(callSuper = true, exclude = "cursor")
 @EqualsAndHashCode(callSuper = true)
 public class TabCompleteEvent extends TargetedEvent implements Cancellable
 {

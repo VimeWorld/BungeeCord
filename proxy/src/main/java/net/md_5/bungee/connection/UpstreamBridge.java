@@ -17,6 +17,7 @@ import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.md_5.bungee.api.event.ChatEvent;
 import net.md_5.bungee.api.event.PlayerDisconnectEvent;
+import net.md_5.bungee.api.event.PlayerWritabilityChangeEvent;
 import net.md_5.bungee.api.event.PluginMessageEvent;
 import net.md_5.bungee.api.event.SettingsChangedEvent;
 import net.md_5.bungee.api.event.TabCompleteEvent;
@@ -91,10 +92,11 @@ public class UpstreamBridge extends PacketHandler
     @Override
     public void writabilityChanged(ChannelWrapper channel) throws Exception
     {
+        boolean writable = channel.getHandle().isWritable();
         if ( con.getServer() != null )
         {
             Channel server = con.getServer().getCh().getHandle();
-            if ( channel.getHandle().isWritable() )
+            if ( writable )
             {
                 server.config().setAutoRead( true );
             } else
@@ -102,6 +104,7 @@ public class UpstreamBridge extends PacketHandler
                 server.config().setAutoRead( false );
             }
         }
+        bungee.getPluginManager().callEvent( new PlayerWritabilityChangeEvent( con, writable ) );
     }
 
     @Override
